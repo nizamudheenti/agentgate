@@ -1,0 +1,69 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agentgate"
+version = "0.1.0"
+description = "Framework-agnostic cybersecurity firewall, runtime circuit breaker, and offline readiness auditor for AI agents."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [{ name = "Nizamudheen T I" }]
+keywords = [
+    "ai-security",
+    "ai-agents",
+    "cybersecurity",
+    "mcp",
+    "guardrails",
+    "owasp",
+    "sarif",
+    "llm-security",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+yaml = ["pyyaml>=6.0"]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.24", "mypy>=1.10", "ruff>=0.6"]
+
+[project.scripts]
+agentgate = "agentgate.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/nizamudheenti/agentgate"
+Repository = "https://github.com/nizamudheenti/agentgate"
+Issues = "https://github.com/nizamudheenti/agentgate/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentgate"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 115
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unreachable = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+asyncio_default_fixture_loop_scope = "function"
