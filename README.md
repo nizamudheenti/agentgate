@@ -74,6 +74,19 @@ agentgate audit -p agentgate.policy.json --format sarif > agentgate.sarif
 
 # Verify tamper-evident audit log integrity
 agentgate verify-log audit.jsonl
+
+# Transparently proxy ANY stdio MCP server with policy enforcement & SHA-256 rug-pull pinning
+agentgate proxy -p agentgate.policy.json --pins agentgate.pins.json -- uvx some-mcp-server
+```
+
+## GitHub Actions CI Integration
+
+```yaml
+- uses: nizamudheenti/agentgate@v0.2.0
+  with:
+    policy: agentgate.policy.json
+    fail-under: "80"
+    sarif-output: agentgate.sarif
 ```
 
 ## License

@@ -1,0 +1,34 @@
+name: "AgentGate Security Audit"
+description: "Run offline AI agent security readiness audit and emit SARIF 2.1.0 for GitHub Code Scanning."
+author: "Nizamudheen T I"
+inputs:
+  policy:
+    description: "Path to AgentGate policy JSON or YAML file (optional; uses strict default if omitted)."
+    required: false
+    default: ""
+  fail-under:
+    description: "Minimum readiness score (0-100) required to pass CI."
+    required: false
+    default: "70"
+  sarif-output:
+    description: "Path to write SARIF 2.1.0 output."
+    required: false
+    default: "agentgate.sarif"
+outputs:
+  sarif-file:
+    description: "Path to the generated SARIF 2.1.0 report."
+    value: ${{ inputs.sarif-output }}
+runs:
+  using: "composite"
+  steps:
+    - name: Install AgentGate
+      shell: bash
+      run: python3 -m pip install --upgrade "${{ github.action_path }}[yaml]"
+    - name: Run AgentGate Readiness Audit (SARIF)
+      shell: bash
+      run: |
+        ARGS=(audit --format sarif --fail-under "${{ inputs.fail-under }}")
+        if [ -n "${{ inputs.policy }}" ]; then
+          ARGS+=(-p "${{ inputs.policy }}")
+        fi
+        agentgate "${ARGS[@]}" > "${{ inputs.sarif-output }}"

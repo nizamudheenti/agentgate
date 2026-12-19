@@ -20,6 +20,13 @@ from agentgate.detectors import (
     redact_secrets,
 )
 from agentgate.firewall import AgentFirewall
+from agentgate.mcp_proxy import (
+    JSONRPC_SECURITY_DENIED,
+    MCPSecurityProxy,
+    ToolPinRegistry,
+    compute_tool_fingerprint,
+    run_stdio_proxy,
+)
 from agentgate.policy import BudgetPolicy, SecurityPolicy, ToolRule
 from agentgate.readiness import ProbeResult, ReadinessAuditor, ReadinessReport
 from agentgate.types import (
@@ -33,9 +40,10 @@ from agentgate.types import (
     ToolSpec,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
+    "JSONRPC_SECURITY_DENIED",
     "Action",
     "AgentFirewall",
     "ApprovalRequiredError",
@@ -45,16 +53,19 @@ __all__ = [
     "CircuitBreaker",
     "Decision",
     "Finding",
+    "MCPSecurityProxy",
     "ProbeResult",
     "ReadinessAuditor",
     "ReadinessReport",
     "SecurityPolicy",
     "SecurityViolationError",
     "Severity",
+    "ToolPinRegistry",
     "ToolRule",
     "ToolSpec",
     "__version__",
     "aguard_tool_call",
+    "compute_tool_fingerprint",
     "detect_destructive_sql",
     "detect_path_traversal",
     "detect_prompt_injection",
@@ -64,6 +75,7 @@ __all__ = [
     "guard_tool_call",
     "make_mcp_middleware",
     "redact_secrets",
+    "run_stdio_proxy",
     "verify_audit_entries",
     "verify_audit_file",
     "wrap_tools",

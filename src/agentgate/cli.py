@@ -9,7 +9,9 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from agentgate import __version__
-from agentgate.audit_log import verify_audit_file
+from agentgate.audit_log import AuditLog, verify_audit_file
+from agentgate.firewall import AgentFirewall
+from agentgate.mcp_proxy import ToolPinRegistry, run_stdio_proxy
 from agentgate.policy import BudgetPolicy, SecurityPolicy, ToolRule
 from agentgate.readiness import ReadinessAuditor
 from agentgate.types import Action, Capability
@@ -88,6 +90,37 @@ def build_parser() -> argparse.ArgumentParser:
     )
     verify_p.add_argument("log_file", help="Path to the JSONL audit log file.")
 
+    proxy_p = sub.add_parser(
+        "proxy",
+        help="Wrap any stdio MCP server with AgentGate policy enforcement and rug-pull pinning.",
+    )
+    proxy_p.add_argument(
+        "-p",
+        "--policy",
+        default=None,
+        help="Path to a policy .json or .yaml file (defaults to strict built-in policy).",
+    )
+    proxy_p.add_argument(
+        "--audit-log",
+        default=None,
+        help="Optional JSONL path to record SHA-256 hash-chained audit entries.",
+    )
+    proxy_p.add_argument(
+        "--pins",
+        default=None,
+        help="Optional JSON lockfile of pinned tool SHA-256 fingerprints.",
+    )
+    proxy_p.add_argument(
+        "--strict-pins",
+        action="store_true",
+        help="Reject any MCP tool not already present in the --pins lockfile.",
+    )
+    proxy_p.add_argument(
+        "server_command",
+        nargs=argparse.REMAINDER,
+        help="Downstream MCP server command (pass after '--', e.g. agentgate proxy -- uvx mcp-server).",
+    )
+
     return parser
 
 
@@ -125,6 +158,26 @@ def main(argv: Sequence[str] | None = None) -> int:
         ok, message = verify_audit_file(args.log_file)
         print(message)
         return 0 if ok else 1
+
+    if args.command == "proxy":
+        cmd = list(args.server_command)
+        if cmd and cmd[0] == "--":
+            cmd = cmd[1:]
+        if not cmd:
+            print("Error: specify a downstream MCP server command after '--'.", file=sys.stderr)
+            return 2
+        policy = SecurityPolicy.from_file(args.policy) if args.policy else _sample_policy()
+        audit_log = AuditLog(path=args.audit_log) if args.audit_log else AuditLog()
+        firewall = AgentFirewall(policy, audit_log=audit_log)
+        pin_registry = (
+            ToolPinRegistry.from_file(args.pins, strict_pins=args.strict_pins)
+            if args.pins and Path(args.pins).exists()
+            else ToolPinRegistry(strict_pins=args.strict_pins)
+        )
+        rc = run_stdio_proxy(cmd, firewall=firewall, pin_registry=pin_registry)
+        if args.pins and not args.strict_pins:
+            pin_registry.save(args.pins)
+        return rc
 
     return 2
 
